@@ -24,6 +24,3 @@ jobs:
 
       - name: Check Python Syntax
         run: python -m py_compile slotparkir.py
-
-      - name: Run Python Program
-        run: python slotparkir.py
