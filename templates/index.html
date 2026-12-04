@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Parkir</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>SISTEM INFORMASI PARKIR</h1>
+    <p>Selamat Datang di Sistem Manajemen Parkir</p>
+
+    <hr>
+
+    <h2>Dashboard Parkir</h2>
+
+    <h3>Jumlah Slot Kosong: {{ jumlah_kosong }}</h3>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>Data Slot Parkir</h2>
+
+    {% for slot in data_slot %}
+        <p>
+            Zona {{ slot.zona }} |
+            Slot {{ slot.nomor_slot }} |
+            Jenis {{ slot.jenis }} |
+            Status {{ slot.status }} |
+            Plat {{ slot.plat_nomor }}
+        </p>
+    {% endfor %}
+
+    <hr>
+
+    <h2>Kendaraan Masuk</h2>
+
+    <form action="{{ url_for('kendaraan_masuk') }}" method="POST">
+
+        <label>Jenis Kendaraan:</label>
+        <select name="jenis" required>
+            <option value="">Pilih Jenis</option>
+            <option value="Motor">Motor</option>
+            <option value="Mobil">Mobil</option>
+        </select>
+
+        <br><br>
+
+        <label>Plat Nomor:</label>
+        <input type="text" name="plat" required>
+
+        <br><br>
+
+        <label>Nomor Slot:</label>
+        <input type="text" name="nomor_slot" required>
+
+        <br><br>
+
+        <button type="submit">Masukkan Kendaraan</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Kendaraan Keluar</h2>
+
+    <form action="{{ url_for('kendaraan_keluar') }}" method="POST">
+
+        <label>Nomor Slot:</label>
+        <input type="text" name="nomor_slot" required>
+
+        <br><br>
+
+        <button type="submit">Keluarkan Kendaraan</button>
+
+    </form>
+
+</body>
+</html>
