@@ -67,7 +67,6 @@ def kendaraan_masuk():
         jenis, plat, nomor_slot
     )
 
-    # Menampilkan pesan berdasarkan hasil proses.
     flash(pesan, "success" if berhasil else "error")
 
     return redirect(url_for("index"))
@@ -86,7 +85,6 @@ def kendaraan_keluar():
     return redirect(url_for("index"))
 
 
-# Menjalankan aplikasi Flask ketika file dieksekusi langsung.
+# Menjalankan aplikasi agar dapat diakses melalui jaringan lokal.
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
-    
+    app.run(host="0.0.0.0", port=5000, debug=False)
