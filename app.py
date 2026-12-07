@@ -6,33 +6,41 @@ from models.zona_parkir import ZonaParkir
 from services.sistem_parkir import SistemParkir
 
 
+# Membuat aplikasi web menggunakan framework Flask.
 app = Flask(__name__)
 app.secret_key = "sistem-parkir-kelompok-6"
 
-# Membuat objek sistem parkir
+
+# INTEGRATION:
+# Membuat objek sistem parkir sebagai penghubung
+# antara aplikasi web dan proses pengelolaan parkir.
 sistem_parkir = SistemParkir()
 
 
-# Membuat zona parkir
+# Membuat zona parkir.
 zona_a = ZonaParkir("A")
 zona_b = ZonaParkir("B")
 
-# Menambahkan slot motor
+
+# Menambahkan slot khusus kendaraan motor.
 zona_a.tambah_slot(SlotParkir("A1", "Motor"))
 zona_a.tambah_slot(SlotParkir("A2", "Motor"))
 zona_a.tambah_slot(SlotParkir("A3", "Motor"))
 
-# Menambahkan slot mobil
+
+# Menambahkan slot khusus kendaraan mobil.
 zona_b.tambah_slot(SlotParkir("B1", "Mobil"))
 zona_b.tambah_slot(SlotParkir("B2", "Mobil"))
 zona_b.tambah_slot(SlotParkir("B3", "Mobil"))
 
-# Memasukkan zona ke sistem parkir
+
+# Menghubungkan zona parkir dengan sistem parkir.
 sistem_parkir.tambah_zona(zona_a)
 sistem_parkir.tambah_zona(zona_b)
 
 
-# Halaman utama
+# ROUTING:
+# Mengatur halaman utama untuk menampilkan data parkir.
 @app.route("/")
 def index():
     data_slot = sistem_parkir.ambil_data_slot()
@@ -45,7 +53,8 @@ def index():
     )
 
 
-# Proses kendaraan masuk
+# ROUTING:
+# Mengatur proses ketika pengguna memasukkan kendaraan.
 @app.route("/masuk", methods=["POST"])
 def kendaraan_masuk():
     jenis = request.form.get("jenis", "")
@@ -56,12 +65,14 @@ def kendaraan_masuk():
         jenis, plat, nomor_slot
     )
 
+    # Menampilkan pesan berdasarkan hasil proses.
     flash(pesan, "success" if berhasil else "error")
 
     return redirect(url_for("index"))
 
 
-# Proses kendaraan keluar
+# ROUTING:
+# Mengatur proses ketika pengguna mengeluarkan kendaraan.
 @app.route("/keluar", methods=["POST"])
 def kendaraan_keluar():
     nomor_slot = request.form.get("nomor_slot", "")
@@ -73,5 +84,6 @@ def kendaraan_keluar():
     return redirect(url_for("index"))
 
 
+# Menjalankan aplikasi Flask ketika file dieksekusi langsung.
 if __name__ == "__main__":
     app.run(debug=True)

@@ -4,83 +4,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Parkir</title>
+    <title>Sistem Informasi Parkir</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-    <h1>SISTEM INFORMASI PARKIR</h1>
-    <p>Selamat Datang di Sistem Manajemen Parkir</p>
+    <header class="header">
+        <div>
+            <h1>SISTEM INFORMASI PARKIR</h1>
+            <p>Dashboard Manajemen Area Parkir</p>
+        </div>
+        <div class="header-icon">PARKIR</div>
+    </header>
 
-    <hr>
+    <main class="container">
 
-    <h2>Dashboard Parkir</h2>
+        <section class="welcome">
+            <h2>Selamat Datang!</h2>
+            <p>Kelola kendaraan dan pantau ketersediaan slot parkir dengan mudah.</p>
+        </section>
 
-    <h3>Jumlah Slot Kosong: {{ jumlah_kosong }}</h3>
+        <section class="stats">
+            <div class="stat-card">
+                <span>Total Slot</span>
+                <h2>{{ data_slot|length }}</h2>
+                <p>Seluruh area parkir</p>
+            </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
+            <div class="stat-card">
+                <span>Slot Kosong</span>
+                <h2>{{ jumlah_kosong }}</h2>
+                <p>Siap digunakan</p>
+            </div>
 
-    <h2>Data Slot Parkir</h2>
+            <div class="stat-card">
+                <span>Slot Terisi</span>
+                <h2>{{ data_slot|length - jumlah_kosong }}</h2>
+                <p>Sedang digunakan</p>
+            </div>
+        </section>
 
-    {% for slot in data_slot %}
-        <p>
-            Zona {{ slot.zona }} |
-            Slot {{ slot.nomor_slot }} |
-            Jenis {{ slot.jenis }} |
-            Status {{ slot.status }} |
-            Plat {{ slot.plat_nomor }}
-        </p>
-    {% endfor %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
-    <hr>
+        <section class="section-card">
+            <h2>Data Slot Parkir</h2>
+            <p class="section-desc">Informasi kondisi slot pada setiap zona.</p>
 
-    <h2>Kendaraan Masuk</h2>
+            <div class="slot-grid">
+                {% for slot in data_slot %}
+                    <div class="slot-card {{ 'occupied' if slot.status == 'TERISI' else 'available' }}">
+                        <h3>{{ slot.nomor_slot }}</h3>
+                        <span>{{ slot.jenis }}</span>
+                        <strong>{{ slot.status }}</strong>
+                        <small>
+                            Plat: {{ slot.plat_nomor }}
+                        </small>
+                        <small>Zona {{ slot.zona }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
 
-    <form action="{{ url_for('kendaraan_masuk') }}" method="POST">
+        <section class="form-grid">
 
-        <label>Jenis Kendaraan:</label>
-        <select name="jenis" required>
-            <option value="">Pilih Jenis</option>
-            <option value="Motor">Motor</option>
-            <option value="Mobil">Mobil</option>
-        </select>
+            <div class="section-card">
+                <h2>Kendaraan Masuk</h2>
+                <p class="section-desc">Masukkan data kendaraan yang akan parkir.</p>
 
-        <br><br>
+                <form action="{{ url_for('kendaraan_masuk') }}" method="POST">
+                    <label>Jenis Kendaraan</label>
+                    <select name="jenis" required>
+                        <option value="">Pilih Jenis Kendaraan</option>
+                        <option value="Motor">Motor</option>
+                        <option value="Mobil">Mobil</option>
+                    </select>
 
-        <label>Plat Nomor:</label>
-        <input type="text" name="plat" required>
+                    <label>Plat Nomor</label>
+                    <input type="text" name="plat" placeholder="Contoh: BH 1234 XX" required>
 
-        <br><br>
+                    <label>Nomor Slot</label>
+                    <input type="text" name="nomor_slot" placeholder="Contoh: A1 atau B1" required>
 
-        <label>Nomor Slot:</label>
-        <input type="text" name="nomor_slot" required>
+                    <button type="submit">+ Masukkan Kendaraan</button>
+                </form>
+            </div>
 
-        <br><br>
+            <div class="section-card">
+                <h2>Kendaraan Keluar</h2>
+                <p class="section-desc">Masukkan nomor slot kendaraan yang akan keluar.</p>
 
-        <button type="submit">Masukkan Kendaraan</button>
+                <form action="{{ url_for('kendaraan_keluar') }}" method="POST">
+                    <label>Nomor Slot</label>
+                    <input type="text" name="nomor_slot" placeholder="Contoh: A1 atau B1" required>
 
-    </form>
+                    <button type="submit">Keluarkan Kendaraan</button>
+                </form>
+            </div>
 
-    <hr>
+        </section>
 
-    <h2>Kendaraan Keluar</h2>
+        <footer>
+            <p>© 2026 Sistem Informasi Parkir | Project Pemrograman Berorientasi Objek</p>
+        </footer>
 
-    <form action="{{ url_for('kendaraan_keluar') }}" method="POST">
-
-        <label>Nomor Slot:</label>
-        <input type="text" name="nomor_slot" required>
-
-        <br><br>
-
-        <button type="submit">Keluarkan Kendaraan</button>
-
-    </form>
+    </main>
 
 </body>
 </html>
