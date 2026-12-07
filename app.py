@@ -1,6 +1,7 @@
 
 from flask import Flask, render_template, request, redirect, url_for, flash
 
+from models.kendaraan import KendaraanFactory
 from models.slot_parkir import SlotParkir
 from models.zona_parkir import ZonaParkir
 from services.sistem_parkir import SistemParkir
@@ -11,10 +12,11 @@ app = Flask(__name__)
 app.secret_key = "sistem-parkir-kelompok-6"
 
 
-# INTEGRATION:
-# Membuat objek sistem parkir sebagai penghubung
-# antara aplikasi web dan proses pengelolaan parkir.
-sistem_parkir = SistemParkir()
+# INTEGRATION dan DIP:
+# Membuat factory kendaraan dan memberikannya
+# kepada SistemParkir melalui dependency injection.
+pembuat_kendaraan = KendaraanFactory()
+sistem_parkir = SistemParkir(pembuat_kendaraan)
 
 
 # Membuat zona parkir.
