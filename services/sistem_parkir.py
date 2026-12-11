@@ -22,6 +22,20 @@ class SistemParkir:
                 return slot
         return None
 
+    # Mencari slot yang sedang ditempati plat nomor tertentu.
+    # Spasi dan huruf besar/kecil diabaikan saat membandingkan.
+    def cari_slot_berdasarkan_plat(self, plat):
+        dicari = "".join(plat.split()).upper()
+
+        for zona in self.daftar_zona:
+            for slot in zona.daftar_slot:
+                if slot.kendaraan:
+                    terparkir = "".join(slot.kendaraan.plat_nomor.split()).upper()
+                    if terparkir == dicari:
+                        return slot
+
+        return None
+
     def ambil_data_slot(self):
         data = []
 
@@ -59,7 +73,7 @@ class SistemParkir:
             return False, "Data kendaraan tidak valid."
 
         jenis = jenis.strip().lower()
-        plat = plat.strip()
+        plat = " ".join(plat.split()).upper()
         nomor_slot = nomor_slot.strip().upper()
 
         if not jenis:
@@ -71,6 +85,16 @@ class SistemParkir:
         if not nomor_slot:
             return False, "Nomor slot harus diisi."
 
+        # VALIDATION:
+        # Satu plat nomor hanya boleh menempati satu slot.
+        slot_lama = self.cari_slot_berdasarkan_plat(plat)
+
+        if slot_lama is not None:
+            return False, (
+                f"Plat nomor {plat} sudah parkir di slot "
+                f"{slot_lama.nomor_slot}."
+            )
+            
         slot = self.cari_slot(nomor_slot)
 
         if slot is None:
